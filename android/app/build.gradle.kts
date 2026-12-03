@@ -15,7 +15,7 @@ android {
         applicationId = "local.samsungcloudnotes"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10101
+        versionCode = 10200 // 1.2.0 stable release upgrades 1.1.x (10101) and 1.2.0 previews (10191-10199)
         versionName = appVersion
         buildConfigField("String", "APP_VERSION", "\"$appVersion\"")
     }

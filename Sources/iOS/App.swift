@@ -127,9 +127,17 @@ struct NotesRootView: View {
         .onChange(of: model.selection) { value in Task { await model.select(value) } }
         .onChange(of: model.title) { _ in model.scheduleDraft() }
         .onChange(of: model.body) { _ in model.scheduleDraft() }
-        .onChange(of: model.document?.serverID) { _ in showDrawing = model.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !(model.document?.drawingPages.isEmpty ?? true) }
+        .onChange(of: model.document?.serverID) { _ in
+            showDrawing = model.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !(model.document?.drawingPages.isEmpty ?? true)
+        }
         .onChange(of: model.folder) { _ in model.preserveDraft(); model.selection = nil }
-        .onChange(of: scenePhase) { phase in if phase != .active { model.preserveDraft() } }
+        .onChange(of: scenePhase) { phase in
+            if phase != .active { model.preserveDraft() } else { Task { await model.refreshIfStale(10) } }
+        }
+        // Other devices' edits arrive without pulling to refresh while the app is open.
+        .onReceive(Timer.publish(every: 20, on: .main, in: .common).autoconnect()) { _ in
+            if scenePhase == .active { Task { await model.refreshIfStale(60) } }
+        }
         .task { model.autoSelectFirst = false; await model.connect() }
     }
 
@@ -204,8 +212,9 @@ struct NotesRootView: View {
                 }
                 if showDrawing && !document.drawingPages.isEmpty { DrawingPreview(pages: document.drawingPages) }
                 else {
-                    TextEditor(text: $model.body).font(.body).padding(.horizontal, 12)
-                        .disabled(!model.editable || model.busy || document.bodyObject == nil)
+                    RichTextEditor(text: $model.body, rich: model.displayRich,
+                                   editable: model.editable && !model.busy && document.bodyObject != nil, baseSize: 17, objects: model.objects) { model.toggleCheckbox($0) }
+                        .id(document.serverID)
                 }
                 let attachments = document.assets.filter { !$0.isInternal }
                 if !attachments.isEmpty {
@@ -219,7 +228,7 @@ struct NotesRootView: View {
                         }.padding(.horizontal).padding(.vertical, 8)
                     }
                 }
-                if let issue = document.textIssue { Text(issue).font(.caption).foregroundStyle(.secondary).padding(.horizontal).padding(.vertical, 6) }
+                if let issue = document.editIssue { Text(issue).font(.caption).foregroundStyle(.secondary).padding(.horizontal).padding(.vertical, 6) }
                 if model.draftConflict { Text("This local draft is based on an older cloud revision. Reload the note to archive the draft and open the current cloud copy.").font(.caption).foregroundStyle(.orange).padding(.horizontal).padding(.vertical, 6) }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }

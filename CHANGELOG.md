@@ -1,5 +1,80 @@
 # Changelog
 
+## 1.2.0 — 2026-12-03
+
+Stable **1.2.0**, published as Git tag **v1.2.0**, promoting all features from `1.2.0-beta.1` through `1.2.0-rc.2` across **macOS, iOS, the standalone Android client, and the native Samsung Notes Android port** (now bumped to `1.2.0`, no beta/rc labels).
+
+- **Formatting preservation & Formatted view (`macOS`, `iOS`, standalone `Android`):** text edits now preserve bold, italic, underline, strikethrough, colours, highlights, sizes, alignment, indentation, bullets, numbered lists, and checklists (`RichText`), while unsupported markup stays safely read-only. Mac and iOS add a read-only **Formatted** view plus `scnotes show NOTE --styles [--json]`.
+- **Pictures and tables sync reliability:** stops writing empty `<zeroLengthSpanList>` / `<spanOrderDataList>` elements that broke Windows Samsung Notes downsync (`FAIL_PARSE_XML`), deletes attachments cleanly when removing a picture or table, and keeps picture anchors from bleeding into adjacent text.
+- **Automatic sync & Apple Notes mirror (`macOS`, `iOS`, standalone `Android`):** saves edits automatically after 1 minute idle, polls Samsung Cloud periodically without locking the editor, keeps Mac **Apple Notes** in two-way sync automatically (including **Check for Changes Now**, menu-bar background mode with **Stay in menu bar when closed**, and moving notes trashed on Samsung into Apple Notes **Recently Deleted**).
+- **Nested folders & sticky-memo previews:** merges PR #2 (collapsible nested folder trees) and PR #3 (handwriting preview and save support for sticky-memo `.sdocx` attachments on Mac) by **Anup Yadav** ([@yanup2913](https://github.com/yanup2913)).
+- **Native Samsung Notes Android port promoted to `1.2.0` (`4.4.48.15-native-1.2.0`):** removes beta/rc versioning from the bridge (`Bridge.kt`), package `versionName`, and built `SamsungNotes-native-1.2.0.apk`, keeping the same signing identity so earlier port builds (`1.2.0-rc.2` / `beta.3+6`) update in place.
+
+## 1.2.0-rc.2 — 2026-11-18
+
+Second release candidate for 1.2.0 (Mac fixes, and the native Android port).
+
+- **Native Samsung Notes port: release candidate.** Validated by hand on a real Pixel phone: Samsung sign-in and two-way sync work. Its version is now `1.2.0-rc.2` (native package `4.4.48.15-native-rc.2`), with the same code as `1.2.0-beta.3+6`. A prebuilt `SamsungNotes-native-1.2.0-rc.2.apk` is attached to the release; it installs over earlier port builds.
+
+- **Notes deleted in Samsung Notes leave Apple Notes too.** A note deleted or moved to the trash on another device goes to **Recently Deleted** in On My Mac, where Notes keeps it for 30 days. A note you edited in Apple Notes since the last sync is kept there instead, as an ordinary note. Notes from before this version are covered, so earlier leftovers are cleaned up on the next sync. Notes that are only locked, not downloaded yet, or belong to another Samsung account are never removed.
+- **Deleting a note on another device now counts as a change**, so Apple Notes is updated straight away instead of waiting for the next edit.
+- **Check for Changes Now** reads Samsung Cloud at once and writes the result into Apple Notes immediately. The menu bar icon turns into arrows and the menu shows "Checking Samsung Cloud…" while it runs, then "Up to date with Samsung Cloud" or what changed.
+- **Check marks in the Sync with Apple Notes menu** follow the settings at once, whichever menu changed them.
+- **The menu bar icon always comes back.** After **Stay in menu bar when closed** had been turned off once, macOS could remember the icon as hidden and leave it out the next time the option was turned on, in a later launch.
+
+## 1.2.0-rc.1 — 2026-11-18
+
+First release candidate for 1.2.0, for **macOS, iOS and the standalone Android client**. It includes everything from the 1.2.0 betas below.
+
+- **Stay in the menu bar (Mac).** Turn on **Stay in menu bar when closed** in the Sync with Apple Notes menu or the app menu. Closing the window then removes the Dock icon, and Samsung Cloud Notes keeps syncing Apple Notes and Samsung Cloud from the menu bar, so Apple Notes can be used on its own.
+  - The menu bar item reopens the window and can switch automatic Apple Notes sync on or off, check for changes or quit.
+  - Opening the app again from Finder, Launchpad or Spotlight also brings the window and Dock icon back.
+- **Sync keeps running with the window closed (Mac).** Apple Notes sync and the Samsung Cloud checks belong to the app now, not to its window. While Apple Notes is kept in sync, other devices' changes are checked every minute, in the background too.
+- **The update settings panel no longer shifts** when switching between Stable and Preview.
+
+## 1.2.0-beta.8 (automatic sync) — 2026-11-18
+
+Preview release for **macOS, iOS and the standalone Android client**.
+
+- **Edits save themselves.** A note saves to Samsung Cloud after a minute without changes, on every platform. This leaves less time for the same note to be edited on another device.
+- **Other devices' edits arrive without Refresh.** The app checks Samsung Cloud every minute while open, every three minutes in the background on the Mac, and when it comes back to the front.
+  - The check reads only the note list. The editor is not locked unless something changed.
+  - A refresh no longer reloads the open note when its cloud copy is unchanged.
+- **Apple Notes stays in sync automatically (Mac)**, once **Sync with Apple Notes** has run once. The toolbar menu has a switch to turn this off.
+  - **Edits made in Notes appear here live**, read from Notes' database while Notes keeps running. They save to Samsung after a minute without changes. A newer edit replaces the draft the previous one became; text typed here is never overwritten.
+  - **Samsung changes are written into Notes as soon as Notes has been idle for a few seconds.** Writing still needs Notes closed for a moment. It reopens behind the current app, or in front if it was in front, and only if it was running.
+  - Notes is closed only when something must actually be written. An Apple edit saved back to Samsung no longer rewrites the Apple copy.
+  - **Typing a note in this app closes Notes**, so one note is never edited in two places. Notes comes back in the background once the edit is saved and written.
+- Pull requests #2 (nested folders) and #3 (sticky-memo previews) by **Anup Yadav** ([@yanup2913](https://github.com/yanup2913)) are merged.
+
+## 1.2.0-beta.7 (pictures and tables sync) — 2026-11-18
+
+Preview release for **macOS, iOS and the standalone Android client**.
+
+- **Notes with pictures or tables sync to Samsung Notes for Windows again.**
+  - Samsung's apps write `<zeroLengthSpanList>` (caret-only styles) around pictures and tables. Since 1.1.1 a save emptied that list but kept the element.
+  - Samsung's list reader moves to the next tag before checking for the end of the list. An empty list therefore made it read `<text>` as an entry, and Windows rejected the note (`FAIL_PARSE_XML`, "argument out of range: i").
+  - Empty `zeroLengthSpanList`/`spanOrderDataList` elements are now removed, as native apps do. Notes saved by earlier betas are flagged for repair and fixed on their next save.
+- **Deleting a picture or table deletes it.**
+  - The object is removed from the note and its hash tree, along with its picture file when nothing else uses it.
+  - Previously the attachment stayed behind with an anchor pointing at plain text.
+- **Picture anchors stay on their picture.** Text typed right after a picture or table no longer joins its anchor, and anchors stretched by earlier betas are repaired on save.
+- Includes pull requests contributed by **Anup Yadav** ([@yanup2913](https://github.com/yanup2913)), for testing:
+  - **Nested folders** (#2): subfolders and their notes are listed, and folder trees collapse on the Mac.
+  - **Sticky-memo previews** (#3): handwriting preview and a save button for attached `.sdocx` notes on the Mac.
+
+## 1.2.0-beta.1 (formatting preservation) — 2026-11-16
+
+Preview release for **macOS, iOS and the standalone Android client**. Not yet verified against a native Samsung Notes downsync; see [validation](docs/validation.md).
+
+- **Text edits keep Samsung formatting.** Earlier versions rebuilt the whole body with one default style when saving, so bold, italic, underline, strikethrough, colours, highlights, font sizes, alignment, indentation, bullets, numbered lists and checklists written on a Samsung device were lost. The body is now parsed into opaque style ranges (`RichText`), remapped through a diff of the old and new text, and written back with a `spanOrderDataList` in Samsung's original span order. Styles this client does not understand are carried over unchanged.
+  - Typing inside or at the end of a styled run extends it; a new line typed in a checklist or list continues it; deleting a line takes its paragraph style with it; merged paragraphs keep the first paragraph's style.
+  - Notes whose markup cannot be modelled safely become read-only instead of being flattened.
+  - Repairs of plain notes saved by pre-1.1.1 clients (`scnotes edit --resend`) keep the verified 1.1.1 encoding.
+- **Formatted view (Mac and iOS).** Notes with formatting open in a read-only **Formatted** view showing styles, colours, highlights, sizes, alignment, bullets, numbers and checkboxes; **Edit text** switches to the plain editor. List and checkbox markers are best effort in this beta.
+- **`scnotes show NOTE --styles [--json]`** prints a note's formatting ranges (keys, values and offsets, never the text) for diagnosing formatting issues.
+- Version numbers: apps report `1.2.0-beta.1`; Android `versionCode` 10191; the separate native Android port keeps its own numbering, now `1.2.0-beta.3+6`.
+
 ## 1.1.1 — 2026-11-14
 
 Stable 1.1.1, published as Git tag **v1.1.1**, fixing native upload/downsync compatibility across **macOS**, **iOS**, and the **standalone Android** client, and adding the **native Samsung Notes Android port** (source-only builder in **beta**, untested by the owner on real hardware).

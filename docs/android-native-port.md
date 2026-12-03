@@ -1,6 +1,6 @@
 # Native Samsung Notes on generic Android
 
-Status: **early beta `1.2.0-beta.3+5` (untested by the owner on physical hardware; emulator-validated only)**, merged into `main` in `1.1.1`. This work keeps Samsung's Android editor and native document engine. The existing Compose Android client and Apple clients remain separate applications.
+Status: **release `1.2.0`** (promoted from `1.2.0-rc.2`, validated by the owner on a real Google Pixel for sign-in and two-way sync, after emulator validation). This work keeps Samsung's Android editor and native document engine. The existing Compose Android client and Apple clients remain separate applications.
 
 ## Approach and reference
 
@@ -16,11 +16,11 @@ Using a current owner-provided version avoids committing to the much older 4.4.0
 - `android/native-bridge`: a small Android activity/provider and account-contract adapter. It compiles without Samsung classes, refers to listeners through their public callback signatures, and reuses the original APK's Kotlin/coroutines runtime.
 - `android-samsung-port`: source-only compatibility shims, hash-pinned patches and a local build tool. The caller supplies an owned original APK and local signing key.
 
-The account screen displays `1.2.0-beta.3+5`; the native package reports `4.4.48.15-native-beta.3`. Download-only mode is the initial setting. Enabling **Two-way sync** restores Samsung's original folder and note upload phases, serializer, revision comparison and pending-edit handling. This is an emulator-validated beta, not a claim of support for every Android device.
+The account screen displays `1.2.0`; the native package reports `4.4.48.15-native-1.2.0`. Download-only mode is the initial setting. Enabling **Two-way sync** restores Samsung's original folder and note upload phases, serializer, revision comparison and pending-edit handling. It has been validated on a generic emulator and one real Pixel phone, not on every Android device.
 
-## Using the native beta
+## Using the native port
 
-1. Build locally from the exact owner-supplied APK using [the builder](../android-samsung-port/README.md), then install on a generic ARM test device. A port signed with a local key cannot replace the official Samsung-signed installation. Keep the same local key for updates.
+1. Install `SamsungNotes-native-1.2.0.apk` from the [1.2.0 release](https://github.com/Clascheurduturfu/samsung-cloud-notes/releases/tag/v1.2.0) on a non-Samsung ARM phone running Android 10 or later, or build it yourself from the exact supported APK using [the builder](../android-samsung-port/README.md). A port signed with a local key cannot replace the official Samsung-signed installation. Keep the same local key for updates.
 2. Open Samsung Notes, then **Settings → Samsung Cloud** and **Sign in with Samsung**. Complete verification in the browser. Windows and the Samsung Account system app are not required.
 3. Use **Download notes** for a local library. Enable **Two-way sync** to send native edits and folder changes to Samsung Cloud; **Sync now** requests an immediate sync. Samsung's normal Wi-Fi-only setting still applies.
 4. Edit text, handwriting and pages in Samsung's editor. Native documents remain available offline; edits are queued locally until the next successful sync.
@@ -45,6 +45,8 @@ Tests use a dedicated, non-rooted, Google Play ARM64 API 37 emulator on the Mac.
 | The WEB account constructor omits a token-controller reference used on login transitions | Connect the already-created token controller in that branch | Preserve native login-state listeners; no fake system account |
 | Sync availability requires Samsung branding and an installed Samsung Account package | Recognize the actual bridge account provider at that specific check | Existing power, demo-device and Knox restrictions are retained |
 | The old sync permission list requires Contacts/accounts and Phone access | Require only Internet for the bridge-based account path | Browser OAuth/UUID enrollment do not use system accounts, contacts or telephony IDs |
+| Settings → Sync keeps separate hard-coded Contacts/Phone checks (`SettingsSyncHelper`, `SCloudSetting`), so it showed "Can't sync data. Permissions required" forever (beta.3+6) | Report no missing permission there and ask for Internet only at the four other checks; the looped list is replaced as a whole method, because shrinking its array crashed Settings | Same bridge path as above; the port declares neither permission |
+| A sign-in whose browser tab is closed or lost kept the button disabled for 15 minutes, and returning to the screen hid its status (beta.3+6) | The button restarts the pending attempt; the current step stays visible | Account screen only |
 | Generic devices take an obsolete MediaStore `_data` export branch | Use the bundled AndroidX FileProvider and a standard document-picker share target | No broad storage permission or Samsung My Files dependency |
 | Generic Files apps report `.sdocx` as `application/octet-stream`, sometimes with opaque URIs | Add a filename-constrained handler plus an explicit document-picker import | Picker import validates the filename and ZIP signature; other binary files are not claimed |
 | Cached page images can hide valid pen strokes after reopen on the generic emulator | Regenerate disposable canvas caches for pages with loaded native strokes at document open | Preserve vector objects and pre-existing dirty state; leave opaque/cache-only pages alone |
@@ -85,10 +87,25 @@ The existing browser compatibility flags, encrypted callback handling, strict ac
 3. **Native downsync:** connect the native authorization boundary and server discovery; enumerate folders; download representative text, images and handwriting into the original document engine. Establish a verified read-only boundary before allowing background native sync to run against the account.
 4. **Native upsync:** create a uniquely named test note; upload using the native serializer; verify it from the unmodified Samsung client; edit its text and pen objects on both clients. Do not test against existing user notes.
 5. **Conflict/offline behavior:** concurrent modifications, offline pending changes, stale commits, renewal/revocation, account changes and interrupted transfers. Keep native conflict/history logic and prove that edits and unknown objects survive.
-6. **Compatibility and delivery:** repeat on API 29/34/37 and real non-Samsung hardware when available. Record unsupported One UI-only features separately. Publish only authored patch/build tools and documentation until distribution rights for a vendor-derived APK are established; local builds remain owner-supplied.
+6. **Compatibility and delivery:** repeat on API 29/34/37 and real non-Samsung hardware when available. Record unsupported One UI-only features separately. From rc.2 a prebuilt APK, signed with the project's port key, is attached to the release; the builder still produces the same app from an owner-supplied APK.
 
-The functional paths above passed on generic ARM64 API 37. API 29/34, real non-Samsung hardware, concurrent multi-device native edits, interrupted binary transfers, revocation and cross-account sign-in attempts still need broader validation. Native conflict/history logic is retained, but the Mac client's previous synthetic stale-write check is not evidence that every native conflict case has passed. The emulator cannot establish performance, stylus pressure, palm rejection, battery behavior or compatibility with every Android vendor. AI, coediting, biometric-locked/encrypted notes and Samsung-only system integrations are separate unvalidated features.
+The functional paths above passed on generic ARM64 API 37, and sign-in and two-way sync passed on a real Pixel. API 29/34, other vendors' hardware, concurrent multi-device native edits, interrupted binary transfers, revocation and cross-account sign-in attempts still need broader validation. Native conflict/history logic is retained, but the Mac client's previous synthetic stale-write check is not evidence that every native conflict case has passed. The emulator cannot establish performance, stylus pressure, palm rejection, battery behavior or compatibility with every Android vendor. AI, coediting, biometric-locked/encrypted notes and Samsung-only system integrations are separate unvalidated features.
 
+
+## Local validation record — 2026-11-19 (rc.2)
+
+- The owner tested the port by hand on a physical Google Pixel phone (not a streamed Firebase device). Samsung browser sign-in and two-way sync worked. A few minor UI issues were seen; none blocks release.
+- `1.2.0-rc.2` is the `beta.3+6` code renamed: only the bridge version (`1.2.0-rc.2`), the native version name (`4.4.48.15-native-rc.2`) and the output file names changed. The signing key alias is unchanged, so rc.2 installs as an update. Six patch-profile checks passed.
+- Pinned rebuild on Windows: `build.py --bridge` from the owner's 4.4.48.15 APK (SHA-256 matched the profile), official Apktool 3.0.3, Temurin 21.0.13 and build-tools 37.0.0. Output `SamsungNotes-native-1.2.0-rc.2.apk`, SHA-256 `6555c99559d03b6744583741b3c49bf5adb6fd48f008a1d816cefd429e98be44`, version name `4.4.48.15-native-rc.2`, ARM64 and ARMv7. `apksigner` verified it with the same signing certificate as beta.3+6.
+
+## Local validation record — 2026-11-17 (beta.3+6)
+
+- Samsung blocked browser sign-in from a Firebase Device Streaming Pixel ("Access denied, unusual activity", error 400). The same flow succeeded on the Mac's ARM64 API 37 emulator from a home connection.
+- `beta.3+6` was hot-patched onto the signed `beta.3` APK: only `classes9.dex` (sync settings hook) and `classes14.dex` (bridge) were replaced, then re-signed with the same local key. The update kept the existing sign-in.
+- Settings opened without a crash. **Sync with Samsung account** showed On and downloaded with read-only requests (`changes`, `compareForDownsync`, 0 blocked). Six patch-profile checks and the bridge JVM checks passed.
+- Two-way sync: reported working well on this build by the owner, tested by hand on the same emulator.
+- Pinned rebuild: `build.py --bridge` from the owner's 4.4.48.15 APK pulled from their own phone (SHA-256 matched the profile) with official Apktool 3.0.3 (hash matched), Temurin 21.0.13 and build-tools 37.0.0 succeeded. Output SHA-256 `735b2c263b341b33605300dab77fd87d27e06381ff7cd0ee341b6912740268ef`, same signing certificate. Installed as an update over the hot-patched build: sign-in kept, library and formatting shown, Settings opened with sync on and no permission message, no crash.
+- Not yet run: real non-Samsung hardware.
 
 ## Local validation record — 2026-10-24
 

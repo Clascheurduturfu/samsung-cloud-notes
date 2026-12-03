@@ -24,7 +24,7 @@ import local.samsungcloudnotes.*
 
 /** The native editor remains Samsung's. This supplies the account/cloud boundary only. */
 object NotesBridge {
-    const val version = "1.2.0-rc.2"
+    const val version = "1.2.0"
     private lateinit var context: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val refresh = Mutex()
@@ -372,7 +372,7 @@ class AccountActivity : Activity() {
             text = "Import Samsung Notes file"
             setOnClickListener { startActivity(Intent(this@AccountActivity, ImportNoteActivity::class.java)) }
         })
-        layout.addView(TextView(this).apply { text = "${NotesBridge.version} \u00b7 Native Android beta"; setPadding(0, 24, 0, 24) })
+        layout.addView(TextView(this).apply { text = "${NotesBridge.version} \u00b7 Native Android port"; setPadding(0, 24, 0, 24) })
         layout.addView(Button(this).apply {
             text = "Return to Samsung Notes"
             setOnClickListener {

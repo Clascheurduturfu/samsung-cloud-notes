@@ -4,7 +4,7 @@ New in **1.1**. Both mobile apps sign in on the device itself, register their ow
 
 ## Why not Samsung's Android app?
 
-Samsung Notes is distributed for Galaxy devices; on other phones its Samsung Cloud sync is unavailable, and sideloaded copies are unsupported. The standalone Android client therefore speaks the same protocol directly instead of bundling Samsung's app. A separate [native Android port](android-native-port.md) (`1.2.0-rc.2`) that patches an owner-supplied Samsung Notes `4.4.48.15` APK is also in the repository as a **release candidate, validated on a real Pixel**. A prebuilt rc.2 APK is attached to the 1.2.0-rc.2 release.
+Samsung Notes is distributed for Galaxy devices; on other phones its Samsung Cloud sync is unavailable, and sideloaded copies are unsupported. The standalone Android client therefore speaks the same protocol directly instead of bundling Samsung's app. A separate [native Android port](android-native-port.md) (`1.2.0`) that patches an owner-supplied Samsung Notes `4.4.48.15` APK is also in the repository (**validated on a real Pixel**), with `SamsungNotes-native-1.2.0.apk` attached to the `1.2.0` release.
 
 ## iPhone and iPad
 

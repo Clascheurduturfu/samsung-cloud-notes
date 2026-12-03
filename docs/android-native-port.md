@@ -1,6 +1,6 @@
 # Native Samsung Notes on generic Android
 
-Status: **release candidate `1.2.0-rc.2`**, validated by the owner on a real Google Pixel (sign-in and two-way sync), after emulator validation. Merged into `main` in `1.1.1`. This work keeps Samsung's Android editor and native document engine. The existing Compose Android client and Apple clients remain separate applications.
+Status: **release `1.2.0`** (promoted from `1.2.0-rc.2`, validated by the owner on a real Google Pixel for sign-in and two-way sync, after emulator validation). This work keeps Samsung's Android editor and native document engine. The existing Compose Android client and Apple clients remain separate applications.
 
 ## Approach and reference
 
@@ -16,11 +16,11 @@ Using a current owner-provided version avoids committing to the much older 4.4.0
 - `android/native-bridge`: a small Android activity/provider and account-contract adapter. It compiles without Samsung classes, refers to listeners through their public callback signatures, and reuses the original APK's Kotlin/coroutines runtime.
 - `android-samsung-port`: source-only compatibility shims, hash-pinned patches and a local build tool. The caller supplies an owned original APK and local signing key.
 
-The account screen displays `1.2.0-rc.2`; the native package reports `4.4.48.15-native-rc.2`. Download-only mode is the initial setting. Enabling **Two-way sync** restores Samsung's original folder and note upload phases, serializer, revision comparison and pending-edit handling. It has been validated on a generic emulator and one real Pixel phone, not on every Android device.
+The account screen displays `1.2.0`; the native package reports `4.4.48.15-native-1.2.0`. Download-only mode is the initial setting. Enabling **Two-way sync** restores Samsung's original folder and note upload phases, serializer, revision comparison and pending-edit handling. It has been validated on a generic emulator and one real Pixel phone, not on every Android device.
 
-## Using the native beta
+## Using the native port
 
-1. Install `SamsungNotes-native-1.2.0-rc.2.apk` from the [1.2.0-rc.2 release](https://github.com/Clascheurduturfu/samsung-cloud-notes/releases/tag/v1.2.0-rc.2) on a non-Samsung ARM phone running Android 10 or later, or build it yourself from the exact supported APK using [the builder](../android-samsung-port/README.md). A port signed with a local key cannot replace the official Samsung-signed installation. Keep the same local key for updates.
+1. Install `SamsungNotes-native-1.2.0.apk` from the [1.2.0 release](https://github.com/Clascheurduturfu/samsung-cloud-notes/releases/tag/v1.2.0) on a non-Samsung ARM phone running Android 10 or later, or build it yourself from the exact supported APK using [the builder](../android-samsung-port/README.md). A port signed with a local key cannot replace the official Samsung-signed installation. Keep the same local key for updates.
 2. Open Samsung Notes, then **Settings → Samsung Cloud** and **Sign in with Samsung**. Complete verification in the browser. Windows and the Samsung Account system app are not required.
 3. Use **Download notes** for a local library. Enable **Two-way sync** to send native edits and folder changes to Samsung Cloud; **Sync now** requests an immediate sync. Samsung's normal Wi-Fi-only setting still applies.
 4. Edit text, handwriting and pages in Samsung's editor. Native documents remain available offline; edits are queued locally until the next successful sync.

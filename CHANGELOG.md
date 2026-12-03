@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — 2026-12-03
+
+Stable **1.2.0**, published as Git tag **v1.2.0**, promoting all features from `1.2.0-beta.1` through `1.2.0-rc.2` across **macOS, iOS, the standalone Android client, and the native Samsung Notes Android port** (now bumped to `1.2.0`, no beta/rc labels).
+
+- **Formatting preservation & Formatted view (`macOS`, `iOS`, standalone `Android`):** text edits now preserve bold, italic, underline, strikethrough, colours, highlights, sizes, alignment, indentation, bullets, numbered lists, and checklists (`RichText`), while unsupported markup stays safely read-only. Mac and iOS add a read-only **Formatted** view plus `scnotes show NOTE --styles [--json]`.
+- **Pictures and tables sync reliability:** stops writing empty `<zeroLengthSpanList>` / `<spanOrderDataList>` elements that broke Windows Samsung Notes downsync (`FAIL_PARSE_XML`), deletes attachments cleanly when removing a picture or table, and keeps picture anchors from bleeding into adjacent text.
+- **Automatic sync & Apple Notes mirror (`macOS`, `iOS`, standalone `Android`):** saves edits automatically after 1 minute idle, polls Samsung Cloud periodically without locking the editor, keeps Mac **Apple Notes** in two-way sync automatically (including **Check for Changes Now**, menu-bar background mode with **Stay in menu bar when closed**, and moving notes trashed on Samsung into Apple Notes **Recently Deleted**).
+- **Nested folders & sticky-memo previews:** merges PR #2 (collapsible nested folder trees) and PR #3 (handwriting preview and save support for sticky-memo `.sdocx` attachments on Mac) by **Anup Yadav** ([@yanup2913](https://github.com/yanup2913)).
+- **Native Samsung Notes Android port promoted to `1.2.0` (`4.4.48.15-native-1.2.0`):** removes beta/rc versioning from the bridge (`Bridge.kt`), package `versionName`, and built `SamsungNotes-native-1.2.0.apk`, keeping the same signing identity so earlier port builds (`1.2.0-rc.2` / `beta.3+6`) update in place.
+
 ## 1.2.0-rc.2 — 2026-11-18
 
 Second release candidate for 1.2.0 (Mac fixes, and the native Android port).

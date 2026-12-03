@@ -86,11 +86,11 @@ def main() -> None:
                 raise RuntimeError("classes14.dex collision")
             target.write(dex / "classes.dex", "classes14.dex", compress_type=zipfile.ZIP_DEFLATED)
         unsigned = injected
-    aligned = stage / "SamsungNotes-native-1.2.0-rc.2-unsigned.apk"
+    aligned = stage / "SamsungNotes-native-1.2.0-unsigned.apk"
     run([str(tools / ("zipalign" + exe)), "-P", "16", "4", str(unsigned), str(aligned)])
     output = aligned
     if args.keystore:
-        output = stage / "SamsungNotes-native-1.2.0-rc.2.apk"
+        output = stage / "SamsungNotes-native-1.2.0.apk"
         run([java, "-jar", str(tools / "lib/apksigner.jar"), "sign", "--ks", str(args.keystore), "--ks-key-alias", args.key_alias,
              "--ks-pass", "env:" + args.password_env, "--v4-signing-enabled", "false", "--out", str(output), str(aligned)])
         run([java, "-jar", str(tools / "lib/apksigner.jar"), "verify", str(output)])
@@ -99,7 +99,7 @@ def main() -> None:
         "apktoolSha256": APKTOOL_SHA256, "bridge": args.bridge, "nativeSyncMode": "selectable" if args.bridge else "disabled", "uploadProbeEnabled": False,
         "output": output.name, "outputSha256": sha256(output), "signed": bool(args.keystore),
     }, indent=2) + "\n", encoding="utf-8")
-    print(f"Local beta: {output}")
+    print(f"Native port APK: {output}")
 
 
 if __name__ == "__main__":

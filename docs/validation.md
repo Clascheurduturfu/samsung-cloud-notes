@@ -1,8 +1,15 @@
 # Validation scope
 
-Current release **1.1.1** (Git tag **v1.1.1**). Previous releases: **1.1.0** (Git tag **v1.1**) and **1.0.0** (Git tag **v1.0**). Preview in progress: **1.2.0-beta.1**.
+Current release **1.2.0** (Git tag **v1.2.0**). Previous releases: **1.1.1** (Git tag **v1.1.1**), **1.1.0** (Git tag **v1.1**) and **1.0.0** (Git tag **v1.0**).
 
-## 1.2.0-beta.1 (formatting preservation) — 16 November 2026, in progress
+## Release 1.2.0 — 3 December 2026
+
+Promotes `1.2.0-beta.1` through `1.2.0-rc.2` plus the nested-folder and sticky-memo pull requests (#2, #3) to **1.2.0** across **macOS, iOS, standalone Android (`versionCode` `10200`), and the native Samsung Notes Android port (`1.2.0` / `4.4.48.15-native-1.2.0`)**.
+
+- Offline builds and test suites (`check-macos.sh`, `check-ios.sh`, `check-android.sh`, `:native-bridge:testDebugUnitTest`, `Tests/`, and `android-samsung-port/test_profile.py`) re-run cleanly at `1.2.0`.
+- Physical-device history: `1.2.0-rc.2` of the native Samsung Notes Android port was validated by the owner on a real Pixel (sign-in and two-way sync); formatted-note native downsync and broader device/OS coverage remain ongoing post-release checks.
+
+## 1.2.0-beta.1 (formatting preservation) — 16 November 2026
 
 **Root cause.** `StyledText.decode` discarded every `<?a …?>` style marker, and `StyledText.encode` rebuilt the edited body with one default style. Any save therefore replaced Samsung formatting (spans, lists, checklists, alignment) with plain 15 pt text.
 
